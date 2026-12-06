@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chi paga la transizione ecologica, e chi paga il suo rinvio?</title>
+<meta property="og:title" content="Chi paga la transizione ecologica, e chi paga il suo rinvio?">
+<meta property="og:description" content="Slide della discussione · Dottrina sociale della Chiesa · UPS 2026/2027">
+<meta property="og:image" content="https://nandodif.github.io/slide-transizione-ecologica/img/slide-01.jpg">
+<meta property="og:type" content="website">
+<style>
+  html, body { margin: 0; height: 100%; background: #2F4A3A; color: #FAF7F2;
+    font-family: Calibri, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
+  #stage { position: absolute; inset: 0 0 56px 0; display: flex; align-items: center; justify-content: center; }
+  #stage img { max-width: 100%; max-height: 100%; box-shadow: 0 4px 24px rgba(0,0,0,.35); user-select: none; -webkit-user-drag: none; }
+  #bar { position: absolute; left: 0; right: 0; bottom: 0; height: 56px; display: flex;
+    align-items: center; justify-content: center; gap: 18px; }
+  button { background: #FAF7F2; color: #2F4A3A; border: 0; border-radius: 22px; width: 64px; height: 40px;
+    font-size: 22px; cursor: pointer; }
+  button:disabled { opacity: .35; cursor: default; }
+  #count { min-width: 70px; text-align: center; font-size: 17px; }
+  #full { width: auto; padding: 0 14px; font-size: 15px; }
+</style>
+</head>
+<body>
+<div id="stage"><img id="slide" src="img/slide-01.jpg" alt="Slide 1"></div>
+<div id="bar">
+  <button id="prev" aria-label="Slide precedente">&#8592;</button>
+  <span id="count">1 / 41</span>
+  <button id="next" aria-label="Slide successiva">&#8594;</button>
+  <button id="full">Schermo intero</button>
+</div>
+<script>
+  const N = 41;
+  const img = document.getElementById("slide"), count = document.getElementById("count");
+  const prev = document.getElementById("prev"), next = document.getElementById("next");
+  const src = i => "img/slide-" + String(i).padStart(2, "0") + ".jpg";
+  let i = Math.min(Math.max(parseInt(location.hash.slice(1)) || 1, 1), N);
+  function show(k) {
+    i = Math.min(Math.max(k, 1), N);
+    img.src = src(i); img.alt = "Slide " + i;
+    count.textContent = i + " / " + N;
+    prev.disabled = i === 1; next.disabled = i === N;
+    history.replaceState(null, "", "#" + i);
+    if (i < N) new Image().src = src(i + 1);   // precarica la successiva
+  }
+  prev.onclick = () => show(i - 1);
+  next.onclick = () => show(i + 1);
+  document.addEventListener("keydown", e => {
+    if (["ArrowRight", "PageDown", " "].includes(e.key)) show(i + 1);
+    if (["ArrowLeft", "PageUp"].includes(e.key)) show(i - 1);
+  });
+  let x0 = null;
+  document.addEventListener("touchstart", e => { x0 = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener("touchend", e => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 40) show(dx < 0 ? i + 1 : i - 1);
+    x0 = null;
+  });
+  document.getElementById("full").onclick = () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen?.();
+  };
+  show(i);
+</script>
+</body>
+</html>
